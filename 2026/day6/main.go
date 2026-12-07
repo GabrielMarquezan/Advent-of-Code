@@ -2,25 +2,12 @@ package main
 
 import (
 	"os"
+	"strconv"
 	"strings"
 )
 
-type Frame struct {
-	Applied bool
-	Grid    [5][5]string
-}
-
 func main() {
-	maxLights := 10000
-	graph := make([][]int, maxLights)
-	for row := range maxLights {
-		graph[row] = make([]int, maxLights)
-	}
-
-	grid := make([][]int, maxLights)
-	for row := range maxLights {
-		grid[row] = make([]int, maxLights)
-	}
+	graph := make(map[int]map[int]bool)
 
 	input, err := os.ReadFile("input.txt")
 	if err != nil {
@@ -29,47 +16,56 @@ func main() {
 
 	input_str := string(input)
 
-	frames := []Frame{}
-
 	for line := range strings.SplitSeq(input_str, "\n") {
 		parts := strings.Split(line, "-")
-		baseLight := parts[0]
-
-		frameGrid := [5][5]string{}
-		for row := range 5 {
-			frameGrid[row] = [5]string{}
+		baseLight, err := strconv.Atoi(parts[0])
+		if err != nil {
+			panic("Não converteu string pra int")
 		}
 
-		frameGrid[2][2] = baseLight
+		if graph[baseLight] == nil {
+			graph[baseLight] = make(map[int]bool)
+		}
 
 		for otherLight := range strings.SplitSeq(parts[1], ",") {
-			if frameGrid[2][0] == "" {
-				frameGrid[2][1] = "-"
-				frameGrid[2][0] = otherLight
-			} else if frameGrid[0][2] == "" {
-				frameGrid[1][2] = "|"
-				frameGrid[0][2] = otherLight
-			} else if frameGrid[2][4] == "" {
-				frameGrid[2][3] = "-"
-				frameGrid[2][4] = otherLight
-			} else if frameGrid[4][2] == "" {
-				frameGrid[3][2] = "|"
-				frameGrid[4][2] = otherLight
-			} else {
-				panic("INVALID ENTRY!")
+			otherLightInt, err := strconv.Atoi(otherLight)
+			if err != nil {
+				panic("NÃO CONVERTEU STRING PRA INT")
 			}
-		}
 
-		newFrame := Frame{Grid: frameGrid, Applied: false}
-		frames = append(frames, newFrame)
+			if graph[otherLightInt] == nil {
+				graph[otherLightInt] = make(map[int]bool)
+			}
+
+			graph[baseLight][otherLightInt] = true
+			graph[otherLightInt][baseLight] = true
+		}
 	}
 
-	allFramesApplied := false
-	for {
-		if allFramesApplied {
-			break
+	corners := []int{}
+	sides := []int{}
+	inner := []int{}
+	for light, connections := range graph {
+		print(light, "->")
+
+		if len(connections) == 2 {
+			corners = append(corners, light)
+		} else if len(connections) == 3 {
+			sides = append(sides, light)
+		} else {
+			inner = append(inner, light)
 		}
 
-		for 
+		for neighbour := range connections {
+			print(neighbour, " ")
+		}
+
+		println()
+
+
 	}
+}
+
+func build_sides(corners []int, sides int[]) {
+
 }
