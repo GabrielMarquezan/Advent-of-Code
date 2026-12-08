@@ -58,6 +58,15 @@ func main() {
 	buildAllSides(corners, sides, graph)
 }
 
+func isAvailable(value int, options map[int]bool) bool {
+	available, exists := options[value]
+	if !exists {
+		return false
+	}
+
+	return available
+}
+
 func isInSlice(value int, slice []int) bool {
 	for _, sliceElement := range slice {
 		if sliceElement == value {
@@ -78,12 +87,14 @@ func buildSide(mainCorner int, corners map[int]bool, sides map[int]bool, graph m
 		}
 
 		for connection := range graph[currentNode] {
-			if isInSlice(connection, sides) && !isInSlice(connection, side) {
+			if isAvailable(connection, sides) && !isInSlice(connection, side) {
 				side = append(side, connection)
+				sides[connection] = false
 				currentNode = connection
 				break
-			} else if isInSlice(connection, corners) && !isInSlice(connection, side) {
+			} else if isAvailable(connection, corners) && !isInSlice(connection, side) {
 				side = append(side, connection)
+				corners[connection] = false
 				finishedSide = true
 				break
 			}
@@ -94,7 +105,13 @@ func buildSide(mainCorner int, corners map[int]bool, sides map[int]bool, graph m
 }
 
 func buildAllSides(corners map[int]bool, sides map[int]bool, graph map[int]map[int]bool) [][]int {
-	firstSide := buildSide(corners[0], corners, sides, graph)
+	keys := make([]int, 0, len(corners))
+	for k := range corners {
+		keys = append(keys, k)
+		print(keys[1])
+	}
+
+	firstSide := buildSide(keys[0], corners, sides, graph)
 
 	size := len(firstSide)
 	println(firstSide[size-1])
