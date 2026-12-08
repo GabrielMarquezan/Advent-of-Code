@@ -42,30 +42,82 @@ func main() {
 		}
 	}
 
-	corners := []int{}
-	sides := []int{}
-	inner := []int{}
+	corners := map[int]bool{}
+	sides := map[int]bool{}
+	inner := map[int]bool{}
 	for light, connections := range graph {
-		print(light, "->")
-
 		if len(connections) == 2 {
-			corners = append(corners, light)
+			corners[light] = false
 		} else if len(connections) == 3 {
-			sides = append(sides, light)
+			sides[light] = false
 		} else {
-			inner = append(inner, light)
+			inner[light] = false
 		}
-
-		for neighbour := range connections {
-			print(neighbour, " ")
-		}
-
-		println()
-
-
 	}
+
+	buildAllSides(corners, sides, graph)
 }
 
-func build_sides(corners []int, sides int[]) {
+func isInSlice(value int, slice []int) bool {
+	for _, sliceElement := range slice {
+		if sliceElement == value {
+			return true
+		}
+	}
 
+	return false
+}
+
+func buildSide(mainCorner int, corners map[int]bool, sides map[int]bool, graph map[int]map[int]bool) []int {
+	currentNode := mainCorner
+	side := []int{currentNode}
+	finishedSide := false
+	for {
+		if finishedSide {
+			break
+		}
+
+		for connection := range graph[currentNode] {
+			if isInSlice(connection, sides) && !isInSlice(connection, side) {
+				side = append(side, connection)
+				currentNode = connection
+				break
+			} else if isInSlice(connection, corners) && !isInSlice(connection, side) {
+				side = append(side, connection)
+				finishedSide = true
+				break
+			}
+		}
+	}
+
+	return side
+}
+
+func buildAllSides(corners map[int]bool, sides map[int]bool, graph map[int]map[int]bool) [][]int {
+	firstSide := buildSide(corners[0], corners, sides, graph)
+
+	size := len(firstSide)
+	println(firstSide[size-1])
+	grid := make([][]int, size+1)
+	for line := range size {
+		grid[line] = make([]int, size+1)
+	}
+
+	secondSide := buildSide(firstSide[size-1], corners, sides, graph)
+	println(secondSide[size-1])
+
+	thirdSide := buildSide(secondSide[size-1], corners, sides, graph)
+	println(thirdSide[size-1])
+
+	fourthSide := buildSide(thirdSide[size-1], corners, sides, graph)
+	println(fourthSide[size-1])
+
+	/*for i := range size {
+	grid[0][i] = firstSide[i]
+	grid[1][i] = secondSide[i]
+	grid[2][i] = thirdSide[i]
+	grid[3][i] = fourthSide[i]
+	}*/
+
+	return grid
 }
