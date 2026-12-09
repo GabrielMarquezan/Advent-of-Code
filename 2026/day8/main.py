@@ -10,14 +10,17 @@ with open("input.txt", "r") as fp:
     lines = fp.readlines()
 
 seed = lines[0].split()[-1]
-passwd_start = int(lines[1].split()[-1]) + 100000000000000
+passwd_start = int(lines[1].split()[-1])
 passwd_len = int(lines[2].split()[-1])
 passwd_end = passwd_start + passwd_len
 
-input_str = seed
+input_str = "abcde"
 step = 1
 while len(input_str) < passwd_end:
-    print("step:", step)
+    if step == 12:
+        break
+    
+    print("step:", step, input_str)
     input_str = extend_pass_word(input_str, step)
     step += 1
 
