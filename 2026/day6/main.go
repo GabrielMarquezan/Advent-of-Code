@@ -18,6 +18,9 @@ func main() {
 
 	for line := range strings.SplitSeq(input_str, "\n") {
 		parts := strings.Split(line, "-")
+		if len(parts) == 0 || (len(parts) == 1 && parts[0] == "") {
+			continue
+		}
 		baseLight, err := strconv.Atoi(parts[0])
 		if err != nil {
 			panic("Não converteu string pra int")
@@ -47,15 +50,27 @@ func main() {
 	inner := map[int]bool{}
 	for light, connections := range graph {
 		if len(connections) == 2 {
-			corners[light] = false
+			corners[light] = true
 		} else if len(connections) == 3 {
-			sides[light] = false
+			sides[light] = true
 		} else {
-			inner[light] = false
+			inner[light] = true
 		}
 	}
 
-	buildAllSides(corners, sides, graph)
+	grid, numLines, numColumns := buildAllSides(corners, sides, graph)
+	grid = fillInnerGrid(inner, graph, grid, numLines, numColumns)
+	for i := range numLines {
+		for j := range numColumns {
+			print(grid[i][j])
+		}
+		println()
+	}
+
+	middleLine := int(numLines / 2)
+	middleColumn := int(numColumns / 2)
+
+	println("MEIO É:", grid[middleLine][middleColumn])
 }
 
 func isAvailable(value int, options map[int]bool) bool {
@@ -104,37 +119,85 @@ func buildSide(mainCorner int, corners map[int]bool, sides map[int]bool, graph m
 	return side
 }
 
-func buildAllSides(corners map[int]bool, sides map[int]bool, graph map[int]map[int]bool) [][]int {
+func buildAllSides(corners map[int]bool, sides map[int]bool, graph map[int]map[int]bool) ([][]int, int, int) {
 	keys := make([]int, 0, len(corners))
 	for k := range corners {
 		keys = append(keys, k)
-		print(keys[1])
 	}
 
-	firstSide := buildSide(keys[0], corners, sides, graph)
+	upperSide := buildSide(keys[0], corners, sides, graph)
 
-	size := len(firstSide)
-	println(firstSide[size-1])
-	grid := make([][]int, size+1)
-	for line := range size {
-		grid[line] = make([]int, size+1)
+	numColumns := len(upperSide)
+
+	rightSide := buildSide(upperSide[numColumns-1], corners, sides, graph)
+	numLines := len(rightSide)
+
+	grid := make([][]int, numLines)
+
+	for line := range numLines {
+		grid[line] = make([]int, numColumns)
 	}
 
-	secondSide := buildSide(firstSide[size-1], corners, sides, graph)
-	println(secondSide[size-1])
+	bottomSide := buildSide(rightSide[numLines-1], corners, sides, graph)
 
-	thirdSide := buildSide(secondSide[size-1], corners, sides, graph)
-	println(thirdSide[size-1])
+	leftSide := buildSide(bottomSide[numColumns-1], corners, sides, graph)
 
-	fourthSide := buildSide(thirdSide[size-1], corners, sides, graph)
-	println(fourthSide[size-1])
+	for i := range numLines {
+		grid[i][numColumns-1] = rightSide[i]
+		grid[numLines-i-1][0] = leftSide[i]
+	}
 
-	/*for i := range size {
-	grid[0][i] = firstSide[i]
-	grid[1][i] = secondSide[i]
-	grid[2][i] = thirdSide[i]
-	grid[3][i] = fourthSide[i]
-	}*/
+	for i := range numColumns {
+		grid[0][i] = upperSide[i]
+		grid[numLines-1][numColumns-i-1] = bottomSide[i]
+	}
+
+	return grid, numLines, numColumns
+}
+
+func findCommonConnection(a int, b int, graph map[int]map[int]bool, inner map[int]bool) int {
+	for connectionA := range graph[a] {
+		if !isAvailable(connectionA, inner) {
+			continue
+		}
+
+		for connectionB := range graph[b] {
+			if !isAvailable(connectionB, inner) {
+				continue
+			}
+
+			if connectionA == connectionB {
+				return connectionA
+			}
+		}
+	}
+
+	return -1
+}
+
+func fillInnerGrid(inner map[int]bool, graph map[int]map[int]bool, grid [][]int, numLines int, numColumns int) [][]int {
+	for line := range numLines - 1 {
+		if line == 0 {
+			continue
+		}
+
+		for column := range numColumns - 1 {
+			if column == 0 {
+				continue
+			}
+
+			leftRef := grid[line][column-1]
+			upperRef := grid[line-1][column]
+
+			commonConn := findCommonConnection(leftRef, upperRef, graph, inner)
+			if commonConn == -1 {
+				panic("erro")
+			}
+
+			grid[line][column] = commonConn
+			inner[commonConn] = false
+		}
+	}
 
 	return grid
 }
