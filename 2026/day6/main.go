@@ -58,19 +58,95 @@ func main() {
 		}
 	}
 
+	println("Building sides")
 	grid, numLines, numColumns := buildAllSides(corners, sides, graph)
+
+	println("FIlling inner sides")
 	grid = fillInnerGrid(inner, graph, grid, numLines, numColumns)
-	for i := range numLines {
-		for j := range numColumns {
-			print(grid[i][j])
+
+	for _ = range 2 {
+		for direction := range 3 {
+			var coordinates1 []int
+			var coordinates2 []int
+			var coordinates3 []int
+
+			for line := range numLines {
+				for column := range numColumns {
+					if grid[line][column] == 1 {
+						coordinates1 = []int{line, column}
+					} else if grid[line][column] == 2 {
+						coordinates2 = []int{line, column}
+					} else if grid[line][column] == 3 {
+						coordinates3 = []int{line, column}
+					}
+				}
+			}
+
+			diffCoordinates1 := []int{47 - coordinates1[0], 30 - coordinates1[1]}
+
+			diff1to2 := []int{coordinates1[0] - coordinates2[0], coordinates1[1] - coordinates2[1]}
+			diff1to3 := []int{coordinates1[0] - coordinates3[0], coordinates1[1] - coordinates3[1]}
+			diff2to3 := []int{coordinates2[0] - coordinates3[0], coordinates2[1] - coordinates3[1]}
+
+			if diff1to2[0] == 18 && diff1to2[1] == -29 && diff1to3[0] == -9 && diff1to3[1] == -5 && diff2to3[0] == -27 && diff2to3[1] == 24 {
+				for line := range numLines {
+					for column := range numColumns {
+						if grid[line][column] == 2026 {
+							println("POSIÇÃO 2026:", line+diffCoordinates1[0], column+diffCoordinates1[1])
+						}
+					}
+				}
+				break
+			}
+			println(diff1to2[0], diff1to2[1])
+			println(diff1to3[0], diff1to3[1])
+			println(diff2to3[0], diff2to3[1])
+			grid = rotateGrid(grid, direction+1)
+			println("Rotated grid")
 		}
-		println()
+		grid = mirrorGrid(grid)
 	}
 
-	middleLine := int(numLines / 2)
-	middleColumn := int(numColumns / 2)
+	//middleLine := int(numLines / 2)
+	//middleColumn := int(numColumns / 2)
 
-	println("MEIO É:", grid[middleLine][middleColumn])
+	//println("MEIO É:", grid[middleLine][middleColumn])
+}
+
+func mirrorGrid(grid [][]int) [][]int {
+	numLines := len(grid)
+	numColumns := len(grid[0])
+
+	newGrid := make([][]int, numLines)
+	for newLine := range numLines {
+		newGrid[newLine] = make([]int, numColumns)
+	}
+
+	for line := range numLines {
+		for column := range numColumns {
+			newGrid[numLines-line-1][numColumns-column-1] = grid[line][column]
+		}
+	}
+
+	return newGrid
+}
+
+func rotateGrid(grid [][]int, direction int) [][]int {
+	numLines := len(grid)
+	numColumns := len(grid[0])
+
+	newGrid := make([][]int, numColumns)
+	for newLine := range numColumns {
+		newGrid[newLine] = make([]int, numLines)
+	}
+
+	for line := range numLines {
+		for column := range numColumns {
+			newGrid[column][numLines-line-1] = grid[line][column]
+		}
+	}
+
+	return newGrid
 }
 
 func isAvailable(value int, options map[int]bool) bool {
