@@ -149,6 +149,52 @@ def count_undefined(grid, max_line, max_column):
 
     return count
 
+def follow_trace(grid, init_line, init_column, max_line, max_column):
+    current_line = init_line
+    current_column = init_column
+    last_line = -1
+    last_column = -1
+    intermed_line = -1
+    intermed_column = -1
+    while True:
+        intermed_line = current_line
+        intermed_column = current_column
+        trace = grid[current_line][current_column]
+        if trace == "|":
+            current_line += 1 if current_line > last_line else -1
+        elif trace == "-":
+            current_column += 1 if current_column > last_column else -1
+        elif trace == "F":
+            if current_column < last_column:
+               current_line += 1
+            else:
+                current_column += 1
+        elif trace == "7":
+            if current_column > last_column:
+               current_line += 1
+            else:
+                current_column -= 1
+        elif trace == "L":
+            if current_line > last_line:
+                current_column += 1
+            else:
+                current_line -= 1
+        elif trace == "J":
+            if current_line > last_line:
+                current_column -= 1
+            else:
+                current_line -= 1
+        else:
+            if last_line > current_line:
+                if current_column != num_columns -1:
+
+
+
+        last_line = intermed_line
+        last_column = intermed_column
+
+
+
 time_to_print = {
     "|": 2,
     "-": 3,
@@ -202,7 +248,6 @@ with open("input.txt", "r") as fp:
     last_count = 0
 
     while last_count != current_count:
-
         for line in range(num_lines):
             for column in range(num_columns):
                 trace = discover_trace(grid, line, column, num_lines-1, num_columns-1)
@@ -237,6 +282,8 @@ with open("input.txt", "r") as fp:
             if point_str in already_visited:
                 continue
             already_visited.add(point_str)
+
+
 
 
     print("TEMPO", total_time)
