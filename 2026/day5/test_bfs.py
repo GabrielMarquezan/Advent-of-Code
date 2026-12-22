@@ -27,3 +27,33 @@ def process_command(display_value: str, command: str) -> tuple[str, bool]:
         passed_threshold = True
 
     return display_value, passed_threshold
+
+
+with open("input.txt") as fp:
+    data = fp.read().strip().replace("[", "").replace("]", "")
+    commands = data.split()
+
+    numbers = ["0"]
+
+    current_idx = 0
+    any_below_threshold = True
+
+    while any_below_threshold:
+        any_below_threshold = False
+
+        for command in commands:
+            value, passed_threshold = process_command(numbers[current_idx], command)
+            if not passed_threshold:
+                if value not in numbers:
+                    numbers.append(value)
+                any_below_threshold = True
+
+        current_idx += 1
+        if current_idx >= len(numbers):
+            break
+
+    total = 0
+    for number in numbers:
+        total += int(number)
+    
+    print("total", total)
