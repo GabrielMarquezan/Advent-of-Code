@@ -21,6 +21,8 @@ for line in lines:
         if parts[5] not in variables:
             variables.append(parts[5])
 
+variables.remove("X")
+variables.append("X")
 variables.append("result")
 
 equation_len = len(variables)
@@ -66,45 +68,61 @@ for line in lines:
 print(equation_len)
 print(len(x_coordinates))
 
-def troca_linhas(n, matriz, linha_um, linha_dois, coluna_pivo):
-    if linha_um == linha_dois:
-        for i in range(linha_um + 1, n):
-            if matriz[i][coluna_pivo] != 0:
-                aux = matriz[i]
-                matriz[i] = matriz[linha_um]
-                matriz[linha_um] = aux
-                return True
-    else:
-        aux = matriz[linha_dois]
-        matriz[linha_um] = matriz[linha_dois]
-        matriz[linha_dois] = aux
-        return True
-
-    return False
-
-
-def subtrai_linhas(m, matriz, multiplicador, i, j, coluna_pivo):
-    for jj in range(coluna_pivo, m):
-        matriz[i][jj] -= multiplicador * matriz[j][jj]
-
-
 def eliminacao_gaussiana(n, m, matriz):
-    for i in range(n - 1):
-        for j in range(m):
-            if matriz[i][j] == 0:
-                if not troca_linhas(n, matriz, i, i, j):
-                    break
+    colunas_pivos = []
+    linha_a_receber_pivo = 0
+    
+    for j in range(n - 1):
 
-            for k in range(i + 1, n):
-                multiplicador = matriz[k][j] / matriz[i][j]
-                subtrai_linhas(n + 1, matriz, multiplicador, k, j)
+        if linha_a_receber_pivo >= m:
+            break
 
-    return matriz
+        linha_do_maior_pivo = linha_a_receber_pivo
+        for idx in range(linha_a_receber_pivo, m):
+            if abs(matriz[idx][j]) > abs(matriz[linha_do_maior_pivo][j]):
+                linha_do_maior_pivo = idx
 
-eliminacao_gaussiana(equation_len - 1, x_coordinates)
-eliminacao_gaussiana(equation_len - 1, y_coordinates)
+        if matriz[linha_do_maior_pivo][j] == 0:
+            continue
 
-x_idx = variables.index("X")
-for i in range(equation_len - 1):
-    if x_coordinates[x_idx] != 0:
-        print(x_coordinates[-1], y_coordinates[-1])
+        matriz[linha_a_receber_pivo], matriz[linha_do_maior_pivo] = matriz[linha_do_maior_pivo], matriz[linha_a_receber_pivo]
+
+        for i in range(linha_a_receber_pivo + 1, m):
+            multiplicador = matriz[i][j] / matriz[linha_a_receber_pivo][j]
+
+            for k in range(j, n):
+                matriz[i][k] -= multiplicador * matriz[linha_a_receber_pivo][k]
+
+        colunas_pivos.append(j)
+        linha_a_receber_pivo += 1
+
+    return matriz, colunas_pivos
+
+def resolve_triangular(n, m, matriz, colunas_pivos):
+    x = [0.0 for _ in range(n)]
+
+    for i in range(m):
+        if all([matriz[i][j] == 0 for j in range(n)]) and matriz[i][n - 1] != 0:    
+            print("incompativel")
+            return None
+
+    # Retro-substituição
+    for i in range(len(colunas_pivos) - 1, -1, -1):
+        somatorio = 0
+
+        for j in range(colunas_pivos[i] + 1, n):
+            somatorio += matriz[i][j] * x[j]
+
+        x[colunas_pivos[i]] = (matriz[i][n-1] - somatorio) / matriz[i][colunas_pivos[i]]
+
+    return x
+
+matriz_x, pivos_x = eliminacao_gaussiana(equation_len, len(x_coordinates), x_coordinates)
+solucoes_x = resolve_triangular(equation_len, len(x_coordinates), matriz_x, pivos_x)
+
+matriz_y, pivos_y = eliminacao_gaussiana(equation_len, len(y_coordinates), y_coordinates)
+solucoes_y = resolve_triangular(equation_len, len(y_coordinates), matriz_y, pivos_y)
+
+print(solucoes_x)
+print(solucoes_y)
+print(solucoes_x[-2], solucoes_y[-2])
